@@ -28,17 +28,20 @@ function roster(club) {
 }
 const fixtures = ["Rivalry match","League fixture","Cup tie","European night","Away day","Derby day"];
 export function setup(players) {
- return {owner:players[0],screen:"home",season:"2026/27",club:null,manager:{name:"New Manager",reputation:55},day:1,month:7,week:1,weekLabel:"Pre-season",budget:0,wageBudget:0,table:[],squad:[],tactic:"4-3-3",mentality:"Balanced",training:"Balanced",inbox:[{id:1,type:"Board",title:"Welcome to the club",body:"The board expects progress this season. Build a competitive squad and keep the finances healthy."}],history:[],offers:[],targets:[],scouted:[],matchesPlayed:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,seed:37,news:["The new season is approaching. Managers are preparing their squads.","Scouts are watching emerging talent across the world."],careerStarted:false};
+ return {owner:players[0],screen:"home",season:"2026/27",club:null,manager:{name:"New Manager",reputation:55},day:1,month:7,week:1,weekLabel:"Pre-season",budget:0,wageBudget:0,table:[],squad:[],tactic:"4-3-3",mentality:"Balanced",training:"Balanced",inbox:[{id:1,type:"Board",title:"Welcome to the club",body:"The board expects progress this season. Build a competitive squad and keep the finances healthy."}],history:[],offers:[],targets:[],scouted:[],meetings:[],u21:[],u18:[],staff:[],explored:null,matchesPlayed:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,seed:37,news:["The new season is approaching. Managers are preparing their squads.","Scouts are watching emerging talent across the world."],careerStarted:false};
 }
 export function validateAction(s,p,a) {
  if(p!==s.owner)return {ok:false,error:"This is a private career."};
  if(!a||typeof a.type!=="string")return {ok:false,error:"Invalid action."};
  if(a.type==="start")return !s.careerStarted&&CLUBS.some(c=>c.id===a.club)&&["2016/17","2017/18","2018/19","2019/20","2020/21","2021/22","2022/23","2023/24","2024/25","2025/26","2026/27"].includes(a.season)?{ok:true}:{ok:false,error:"Choose a valid club and season."};
  if(!s.careerStarted)return {ok:false,error:"Start a career first."};
- if(a.type==="navigate")return ["overview","squad","tactics","transfers","scouting","fixtures","table","boardroom","inbox"].includes(a.screen)?{ok:true}:{ok:false,error:"Unknown screen."};
+ if(a.type==="navigate")return ["overview","squad","tactics","transfers","scouting","fixtures","table","boardroom","inbox","meetings","academy","staff","world"].includes(a.screen)?{ok:true}:{ok:false,error:"Unknown screen."};
  if(a.type==="tactic")return ["4-3-3","4-2-3-1","4-4-2","3-5-2","5-3-2"].includes(a.tactic)?{ok:true}:{ok:false,error:"Invalid formation."};
  if(a.type==="mentality")return ["Defensive","Balanced","Attacking"].includes(a.value)?{ok:true}:{ok:false,error:"Invalid mentality."};
  if(a.type==="advance")return {ok:true};
+ if(a.type==="playerMeeting")return s.squad.some(x=>x.id===a.playerId)&&["Tactics","Form","Playing time"].includes(a.topic)?{ok:true}:{ok:false,error:"Player meeting unavailable."};
+ if(a.type==="boardMeeting")return ["Transfer budget","Wage budget","Club objectives","Youth development","Staff investment"].includes(a.topic)?{ok:true}:{ok:false,error:"Meeting topic unavailable."};
+ if(a.type==="exploreClub")return CLUBS.some(x=>x.id===a.clubId)?{ok:true}:{ok:false,error:"Club not found."};
  if(a.type==="offer")return s.budget>=0&&s.squad.length>0&&s.targets.some(t=>t.id===a.playerId)?{ok:true}:{ok:false,error:"Scout a player first."};
  if(a.type==="resolveOffer")return s.offers.some(o=>o.id===a.id)?{ok:true}:{ok:false,error:"Offer not found."};
  if(a.type==="scout")return s.scouted.length<20?{ok:true}:{ok:false,error:"Scouting list is full."};
@@ -48,9 +51,12 @@ export function validateAction(s,p,a) {
 export function applyAction(s,p,a) {
  if(a.type==="start"){
   const c=CLUBS.find(x=>x.id===a.club);const seed=37+CLUBS.indexOf(c);
-  return {...s,careerStarted:true,screen:"overview",season:a.season,club:c,squad:roster(c),budget:c.budget,wageBudget:2200000,table:CLUBS.filter(x=>x.league===c.league).map(x=>({club:x.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})).sort((x,y)=>x.club===c.name?-1:y.club===c.name?1:0),seed,news:[c.name+" appoint a new manager ahead of "+a.season+".","The board have made £"+Math.round(c.budget/1000000)+"m available for transfers."],inbox:[...s.inbox,{id:2,type:"Board",title:"Your objectives",body:"Finish in the top half, reach the domestic cup quarter-finals and maintain a positive dressing room."}]};
+  return {...s,careerStarted:true,screen:"overview",season:a.season,club:c,squad:roster(c),budget:c.budget,wageBudget:2200000,table:CLUBS.filter(x=>x.league===c.league).map(x=>({club:x.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})).sort((x,y)=>x.club===c.name?-1:y.club===c.name?1:0),seed,u21:roster(c).filter((p,i)=>i<5).map((p,i)=>({...p,id:"u21-"+p.id,age:18+i,potential:Math.min(99,p.potential+4)})),u18:roster(c).filter((p,i)=>i>=5&&i<10).map((p,i)=>({...p,id:"u18-"+p.id,age:16+i%2,potential:Math.min(99,p.potential+7)})),staff:[{name:"Head of Recruitment",role:"Transfers & scouting",rating:"A-"},{name:"Assistant Manager",role:"Tactics & training",rating:"B+"},{name:"Head Physio",role:"Fitness & recovery",rating:"B"},{name:"Youth Coach",role:"U18 / U21 development",rating:"A-"}],meetings:[],explored:null,news:[c.name+" appoint a new manager ahead of "+a.season+".","The board have made £"+Math.round(c.budget/1000000)+"m available for transfers."],inbox:[...s.inbox,{id:2,type:"Board",title:"Your objectives",body:"Finish in the top half, reach the domestic cup quarter-finals and maintain a positive dressing room."}]};
  }
  if(a.type==="navigate")return {...s,screen:a.screen};
+ if(a.type==="exploreClub")return {...s,explored:CLUBS.find(c=>c.id===a.clubId)};
+ if(a.type==="playerMeeting"){const pl=s.squad.find(x=>x.id===a.playerId);const body=a.topic==="Tactics"?"Discussed how the player fits the current "+s.tactic+" system and defensive responsibilities.":a.topic==="Form"?"Reviewed recent performances and agreed on focused training targets.":"Discussed the player’s squad role, competition for places and a pathway to more minutes.";return {...s,meetings:[...(s.meetings||[]),{title:"Player meeting: "+pl.name+" — "+a.topic,body,week:s.week}],inbox:[...s.inbox,{id:s.seed+800,type:"Player meeting",title:pl.name+" meeting",body}]};}
+ if(a.type==="boardMeeting"){const body="Meeting requested with the board about "+a.topic.toLowerCase()+". The board will review the proposal at the next scheduled review.";return {...s,meetings:[...(s.meetings||[]),{title:"Board meeting: "+a.topic,body,week:s.week}],inbox:[...s.inbox,{id:s.seed+900,type:"Board meeting",title:"Board meeting requested",body}]};}
  if(a.type==="tactic")return {...s,tactic:a.tactic};
  if(a.type==="mentality")return {...s,mentality:a.value};
  if(a.type==="scout"){
@@ -74,7 +80,7 @@ export function applyAction(s,p,a) {
  if(a.type==="advance"){
   const n=s.seed+13;const home=(n%2===0);const base=s.club.rating+(s.mentality==="Attacking"?3:s.mentality==="Defensive"?-1:0)+(s.tactic==="4-3-3"?2:0);
   const gf=Math.max(0,(base+n%5)%5),ga=Math.max(0,(86-s.club.rating+n%4)%4);const win=gf>ga,draw=gf===ga;
-  const opponent=CLUBS[(n+CLUBS.findIndex(c=>c.id===s.club.id)+1)%CLUBS.length].name;
+  const rivals=CLUBS.filter(c=>c.league===s.club.league&&c.id!==s.club.id);const opponent=rivals.length?rivals[n%rivals.length].name:"League Select XI";
   const match={id:n,week:s.week,opponent,score:(home?gf:ga)+" - "+(home?ga:gf),result:win?"W":draw?"D":"L",date:"Week "+s.week};
   const table=s.table.map(t=>t.club===s.club.name?{...t,p:t.p+1,w:t.w+(win?1:0),d:t.d+(draw?1:0),l:t.l+(!win&&!draw?1:0),gf:t.gf+gf,ga:t.ga+ga,pts:t.pts+(win?3:draw?1:0)}:t);
   return {...s,week:s.week+1,day:s.day+7,matchesPlayed:s.matchesPlayed+1,wins:s.wins+(win?1:0),draws:s.draws+(draw?1:0),losses:s.losses+(!win&&!draw?1:0),goalsFor:s.goalsFor+gf,goalsAgainst:s.goalsAgainst+ga,history:[match,...s.history],table:table.sort((x,y)=>y.pts-x.pts||y.gf-y.ga),news:[s.club.name+" "+(win?"win":draw?"draw":"lose")+" "+match.score+" against "+opponent+".",...s.news].slice(0,10),inbox:[...s.inbox,{id:n+700,type:"Match report",title:(win?"Victory":draw?"A point":"Defeat")+" against "+opponent,body:"Final score "+match.score+". Your "+s.tactic+" setup and "+s.mentality.toLowerCase()+" approach shaped the performance."}]};
@@ -82,4 +88,4 @@ export function applyAction(s,p,a) {
  return s;
 }
 export function isGameOver(s){return {over:false};}
-export function viewFor(s,p){return {careerStarted:s.careerStarted,screen:s.screen,season:s.season,club:s.club,manager:s.manager,day:s.day,week:s.week,budget:s.budget,wageBudget:s.wageBudget,squad:s.squad,tactic:s.tactic,mentality:s.mentality,training:s.training,table:s.table,history:s.history,wins:s.wins,draws:s.draws,losses:s.losses,matchesPlayed:s.matchesPlayed,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst,inbox:s.inbox,offers:s.offers,targets:s.targets,scouted:s.scouted,news:s.news,owner:p,seed:s.seed,availableClubs:CLUBS.map(({id,name,league,country,budget,rating})=>({id,name,league,country,budget,rating}))};}
+export function viewFor(s,p){return {careerStarted:s.careerStarted,screen:s.screen,season:s.season,club:s.club,manager:s.manager,day:s.day,week:s.week,budget:s.budget,wageBudget:s.wageBudget,squad:s.squad,tactic:s.tactic,mentality:s.mentality,training:s.training,table:s.table,history:s.history,wins:s.wins,draws:s.draws,losses:s.losses,matchesPlayed:s.matchesPlayed,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst,inbox:s.inbox,offers:s.offers,targets:s.targets,scouted:s.scouted,meetings:s.meetings||[],u21:s.u21||[],u18:s.u18||[],staff:s.staff||[],explored:s.explored||null,news:s.news,owner:p,seed:s.seed,availableClubs:CLUBS.map(({id,name,league,country,budget,rating})=>({id,name,league,country,budget,rating}))};}

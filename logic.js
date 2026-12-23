@@ -7,6 +7,20 @@ const CLUBS = [
  {id:"che",name:"Chelsea",league:"Premier League",country:"England",budget:110000000,rating:82,stadium:"Stamford Bridge",style:"High press"},
  {id:"tot",name:"Tottenham Hotspur",league:"Premier League",country:"England",budget:72000000,rating:81,stadium:"Tottenham Hotspur Stadium",style:"Attacking"},
  {id:"new",name:"Newcastle United",league:"Premier League",country:"England",budget:68000000,rating:80,stadium:"St James' Park",style:"Counter"},
+ {id:"avl",name:"Aston Villa",league:"Premier League",country:"England",budget:62000000,rating:81,stadium:"Villa Park",style:"Counter"},
+ {id:"bha",name:"Brighton & Hove Albion",league:"Premier League",country:"England",budget:48000000,rating:78,stadium:"Amex Stadium",style:"Possession"},
+ {id:"lei",name:"Leicester City",league:"Championship",country:"England",budget:22000000,rating:73,stadium:"King Power Stadium",style:"Balanced"},
+ {id:"lee",name:"Leeds United",league:"Championship",country:"England",budget:26000000,rating:75,stadium:"Elland Road",style:"High press"},
+ {id:"sot",name:"Southampton",league:"Championship",country:"England",budget:19000000,rating:72,stadium:"St Mary's Stadium",style:"Possession"},
+ {id:"ips",name:"Ipswich Town",league:"Championship",country:"England",budget:18000000,rating:71,stadium:"Portman Road",style:"Attacking"},
+ {id:"birm",name:"Birmingham City",league:"League One",country:"England",budget:9000000,rating:68,stadium:"St Andrew's",style:"Balanced"},
+ {id:"wrex",name:"Wrexham",league:"League One",country:"England",budget:8500000,rating:67,stadium:"Racecourse Ground",style:"Attacking"},
+ {id:"hud",name:"Huddersfield Town",league:"League One",country:"England",budget:7000000,rating:66,stadium:"John Smith's Stadium",style:"High press"},
+ {id:"bol",name:"Bolton Wanderers",league:"League One",country:"England",budget:6500000,rating:65,stadium:"Toughsheet Community Stadium",style:"Possession"},
+ {id:"brad",name:"Bradford City",league:"League Two",country:"England",budget:3500000,rating:61,stadium:"Valley Parade",style:"Balanced"},
+ {id:"notts",name:"Notts County",league:"League Two",country:"England",budget:3000000,rating:60,stadium:"Meadow Lane",style:"Attacking"},
+ {id:"swindon",name:"Swindon Town",league:"League Two",country:"England",budget:2800000,rating:59,stadium:"County Ground",style:"Counter"},
+ {id:"mkd",name:"MK Dons",league:"League Two",country:"England",budget:3200000,rating:60,stadium:"Stadium MK",style:"Possession"},
  {id:"bar",name:"Barcelona",league:"La Liga",country:"Spain",budget:65000000,rating:87,stadium:"Estadi Olímpic",style:"Possession"},
  {id:"rma",name:"Real Madrid",league:"La Liga",country:"Spain",budget:135000000,rating:91,stadium:"Santiago Bernabéu",style:"Counter"},
  {id:"atm",name:"Atlético Madrid",league:"La Liga",country:"Spain",budget:57000000,rating:85,stadium:"Metropolitano",style:"Defensive"},
@@ -19,7 +33,7 @@ const CLUBS = [
  {id:"ben",name:"Benfica",league:"Liga Portugal",country:"Portugal",budget:42000000,rating:83,stadium:"Estádio da Luz",style:"Attacking"},
  {id:"alh",name:"Al Hilal",league:"Saudi Pro League",country:"Saudi Arabia",budget:90000000,rating:86,stadium:"Kingdom Arena",style:"Attacking"},
  {id:"mia",name:"Inter Miami",league:"MLS",country:"USA",budget:30000000,rating:77,stadium:"Chase Stadium",style:"Possession"},
- {id:" fla",name:"Flamengo",league:"Brasileirão",country:"Brazil",budget:45000000,rating:82,stadium:"Maracanã",style:"Attacking"}
+ {id:"fla",name:"Flamengo",league:"Brasileirão",country:"Brazil",budget:45000000,rating:82,stadium:"Maracanã",style:"Attacking"}
 ];
 const NAMES = ["Ethan Cole","Mateo Silva","Luca Moretti","Noah Bennett","Dani Costa","Amir Hassan","Theo Martin","Jayden Brooks","Rafael Santos","Milan Petrov","Oscar Reed","Leo Fischer"];
 const POS = ["GK","RB","CB","CB","LB","DM","CM","AM","RW","ST","LW"];
@@ -94,4 +108,4 @@ export function applyAction(s,p,a) {
  return s;
 }
 export function isGameOver(s){return {over:false};}
-export function viewFor(s,p){return {careerStarted:s.careerStarted,screen:s.screen,careerMode:s.careerMode||"normal",settings:s.settings||{difficulty:"Normal",autosave:true,notifications:true},trophies:s.trophies||[],season:s.season,club:s.club,manager:s.manager,day:s.day,week:s.week,budget:s.budget,wageBudget:s.wageBudget,squad:s.squad,tactic:s.tactic,mentality:s.mentality,training:s.training,table:s.table,history:s.history,wins:s.wins,draws:s.draws,losses:s.losses,matchesPlayed:s.matchesPlayed,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst,inbox:s.inbox,offers:s.offers,targets:s.targets,scouted:s.scouted,meetings:s.meetings||[],u21:s.u21||[],u18:s.u18||[],staff:s.staff||[],explored:s.explored||null,news:s.news,owner:p,seed:s.seed,availableClubs:CLUBS.map(({id,name,league,country,budget,rating})=>({id,name,league,country,budget,rating}))};}
+export function viewFor(s,p){return {careerStarted:s.careerStarted,screen:s.screen,careerMode:s.careerMode||"normal",settings:s.settings||{difficulty:"Normal",autosave:true,notifications:true},trophies:s.trophies||[],season:s.season,club:s.club,manager:s.manager,day:s.day,week:s.week,budget:s.budget,wageBudget:s.wageBudget,squad:s.squad,tactic:s.tactic,mentality:s.mentality,training:s.training,table:s.table,history:s.history,wins:s.wins,draws:s.draws,losses:s.losses,matchesPlayed:s.matchesPlayed,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst,inbox:s.inbox,offers:s.offers,targets:s.targets,scouted:s.scouted,meetings:s.meetings||[],u21:s.u21||[],u18:s.u18||[],staff:s.staff||[],explored:s.explored||null,news:s.news,owner:p,seed:s.seed,availableClubs:CLUBS.map(({id,name,league,country,budget,rating,stadium,style})=>({id,name,league,country,budget,rating,stadium,style})),availableCountries:[...new Set(CLUBS.map(c=>c.country))],availableLeagues:[...new Set(CLUBS.map(c=>c.league))]};}

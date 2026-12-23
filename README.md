@@ -1,18 +1,18 @@
-# WSM 27 — World Soccer Manager
-
-A browser-based, single-player football management game. Upload the contents of this folder to the root of your GitHub repository and enable GitHub Pages.
-
-## Features
-- Career setup: country, division, club, season 2016/17–2026/27, and Normal Takeover / Journey to Glory / Rebuild.
-- Club dashboard, squad, tactical settings and tactical blueprints inspired by six well-known managers.
-- Transfer centre with search, transfer-listed and loan-listed filters, direct transfer bids and direct loan approaches.
-- Academy intake, individual training and promotion to the first team, with varied generated potential.
-- Manager conversations with players and other club managers.
-- Board meetings for transfer, wage, academy and staff budgets.
-- Matchweek simulation, inbox, trophy cabinet and local browser save.
-
-## Data note
-This fresh build includes club lists for the listed divisions, but its player names and squad ratings are generated game data, not a verified real-world player database. Transfer and loan responses, match outcomes and board decisions are simulated. Historical seasons change the career label; this build does not contain complete historical registration databases.
+# WSM 27 — New standalone build
 
 ## Run
-Open `index.html` through a static web server or publish the folder with GitHub Pages. No build step or API key is required.
+1. Extract the ZIP.
+2. Open `index.html` in a modern browser.
+3. Start a career and choose a country, league, club, season and mode.
+
+The game stores a career in browser localStorage. Use Settings to save or delete it.
+
+## Included in this build
+- Career setup across 26 countries and a broad club selection.
+- Dashboard, squad, manual starting XI, tactics, transfer centre, scouting, academy, meetings, boardroom, fixtures, world search, inbox and trophy cabinet.
+- Transfer and loan approaches, shortlist, basic board requests and player meetings.
+- Match simulation, player fitness/morale and career statistics.
+- Responsive layout for desktop and mobile.
+
+## Data note
+This is an offline, playable foundation. Player names and attributes in the generated squad/market are fictional generated game data, not a verified real-world roster. The club lists are a starter selection and not a claim of complete current league coverage. Some advanced systems (full AI league simulation, verified real squads, detailed contract/agent negotiations, real fixture calendars and continental qualification) remain future development work.
